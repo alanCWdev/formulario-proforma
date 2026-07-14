@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { MONEDAS } from '@/data/catalogo'
 import {
@@ -9,10 +7,10 @@ import {
   resolverProducto,
   type DatosProforma,
 } from '@/lib/proforma'
-
-// Se lee con `new URL(..., import.meta.url)` para que Vite y el adapter de
-// Vercel rastreen el binario y lo incluyan en el bundle de la función.
-const LOGO = readFileSync(fileURLToPath(new URL('./assets/logo.png', import.meta.url)))
+// El sufijo `?inline` hace que Vite incruste el PNG como data-URI en tiempo de
+// build, así que el logo viaja dentro del chunk de la función serverless.
+// `<Image src>` de react-pdf acepta data-URI.
+import LOGO from './assets/logo.png?inline'
 
 const AZUL = '#0B89B0'
 const TEXTO = '#1F5670'
@@ -57,8 +55,8 @@ const estilos = StyleSheet.create({
   fecha: { marginTop: 6, fontSize: 10.5, textAlign: 'right' },
   fechaEtiqueta: { fontWeight: 700 },
   regla: { height: 3, backgroundColor: AZUL, borderBottomWidth: 1, borderBottomColor: NAVY },
+  // `fontFamily: 'Lato'` se hereda del estilo de la página.
   titulo: {
-    fontFamily: 'Lato',
     fontWeight: 700,
     fontSize: 18,
     textAlign: 'center',
@@ -106,7 +104,6 @@ const estilos = StyleSheet.create({
   },
   rotuloTotal: { fontSize: 9.5, fontWeight: 700, color: '#FFFFFF', letterSpacing: 0.5 },
   importeTotal: {
-    fontFamily: 'Lato',
     fontWeight: 700,
     fontSize: 14,
     color: '#FFFFFF',
@@ -204,7 +201,10 @@ export function DocumentoProforma({ datos, fecha }: { datos: DatosProforma; fech
           <Text style={estilos.importeTotal}>{importe(total, moneda.simbolo)}</Text>
         </View>
 
-        <View style={estilos.notas} wrap={false}>
+        {/* Sin `wrap={false}`: una nota larga debe poder partirse entre páginas.
+            Si no, react-pdf comprime la página para meter el bloque indivisible,
+            solapa el texto y recorta las notas al llegar al borde. */}
+        <View style={estilos.notas}>
           <Text style={estilos.rotuloNotas}>NOTAS:</Text>
           {datos.notas ? <Text style={estilos.textoNotas}>{datos.notas}</Text> : null}
         </View>
