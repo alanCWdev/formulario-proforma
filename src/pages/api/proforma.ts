@@ -2,24 +2,10 @@ import type { APIRoute } from 'astro'
 import { construirPayload, enviarAMake } from '@/lib/make'
 import { generarPdf } from '@/lib/pdf/index'
 import { esquemaProforma } from '@/lib/proforma'
-import { COOKIE_SESION, estaAutenticado } from '@/lib/sesion'
+import { COOKIE_SESION, estaAutenticado, leerCookie } from '@/lib/sesion'
+import { json } from '@/lib/utils'
 
 export const prerender = false
-
-const json = (cuerpo: unknown, status: number) =>
-  new Response(JSON.stringify(cuerpo), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-
-function leerCookie(request: Request, nombre: string): string | undefined {
-  const cabecera = request.headers.get('cookie') ?? ''
-  for (const trozo of cabecera.split(';')) {
-    const [clave, ...resto] = trozo.trim().split('=')
-    if (clave === nombre) return resto.join('=')
-  }
-  return undefined
-}
 
 export const POST: APIRoute = async ({ request }) => {
   const password = import.meta.env.APP_PASSWORD ?? process.env.APP_PASSWORD ?? ''

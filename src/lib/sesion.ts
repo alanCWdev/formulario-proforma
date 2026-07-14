@@ -25,3 +25,12 @@ export function passwordCorrecta(recibida: unknown, esperada: string): boolean {
 
   return timingSafeEqual(esperadaBuf, recibidaBuf)
 }
+
+export function leerCookie(request: Request, nombre: string): string | undefined {
+  const cabecera = request.headers.get('cookie') ?? ''
+  for (const trozo of cabecera.split(';')) {
+    const [clave, ...resto] = trozo.trim().split('=')
+    if (clave === nombre) return resto.join('=')
+  }
+  return undefined
+}
