@@ -33,7 +33,11 @@ export const POST: APIRoute = async ({ request }) => {
 
   const archivo = nombreArchivo(numeroProforma(resultado.data.cliente.dniCif, fecha))
 
-  return new Response(pdf, {
+  // `Response` exige `BodyInit`, que en los tipos de TS no admite el `Uint8Array<ArrayBufferLike>`
+  // genérico que devuelve pdf-lib: su `buffer` podría ser un `SharedArrayBuffer`, que `BodyInit`
+  // no acepta (ver https://github.com/microsoft/TypeScript/issues/59417). Reconstruirlo con
+  // `new Uint8Array(pdf)` copia los mismos bytes en un `ArrayBuffer` normal, que sí encaja.
+  return new Response(new Uint8Array(pdf), {
     status: 200,
     headers: {
       'Content-Type': 'application/pdf',
