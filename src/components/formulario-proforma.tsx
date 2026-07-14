@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -7,6 +8,7 @@ import { LineasPrograma } from '@/components/lineas-programa'
 import { MarcaObligatoria } from '@/components/marca-obligatoria'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   Form,
   FormControl,
@@ -71,6 +73,16 @@ export function FormularioProforma() {
 
   const enviando = formulario.formState.isSubmitting
 
+  // Estado propio: si reutilizáramos `isSubmitting`, previsualizar bloquearía el
+  // botón de enviar (y al revés).
+  const [previsualizando, setPrevisualizando] = useState(false)
+  const [urlPrevia, setUrlPrevia] = useState<string | null>(null)
+
+  function cerrarPrevia() {
+    if (urlPrevia) URL.revokeObjectURL(urlPrevia)
+    setUrlPrevia(null)
+  }
+
   async function enviar(datos: DatosProforma) {
     let respuesta: Response
     try {
@@ -104,6 +116,54 @@ export function FormularioProforma() {
 
     toast.success(`Proforma ${cuerpo?.numeroProforma ?? ''} creada. Revisa tu correo.`)
     formulario.reset(VALORES_INICIALES)
+  }
+
+  async function previsualizar() {
+    const escritorio = window.matchMedia('(min-width: 768px)').matches
+    // En móvil el PDF embebido en un iframe se comporta mal, así que va a una
+    // pestaña. Hay que abrirla aquí, de forma síncrona: después de un `await` el
+    // bloqueador de popups la mataría.
+    const pestaña = escritorio ? null : window.open('', '_blank')
+
+    if (!(await formulario.trigger())) {
+      pestaña?.close()
+      return
+    }
+
+    setPrevisualizando(true)
+    try {
+      const datos = esquemaProforma.parse(formulario.getValues())
+      const respuesta = await fetch('/api/proforma/vista-previa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(datos),
+      })
+
+      if (respuesta.status === 401) {
+        pestaña?.close()
+        toast.error('Tu sesión ha caducado. Vuelve a entrar con la contraseña.')
+        setTimeout(() => {
+          window.location.href = '/login'
+        }, 2000)
+        return
+      }
+
+      if (!respuesta.ok) {
+        pestaña?.close()
+        const cuerpo = (await respuesta.json().catch(() => null)) as { error?: string } | null
+        toast.error(cuerpo?.error ?? 'No se ha podido generar la vista previa. Inténtalo de nuevo.')
+        return
+      }
+
+      const url = URL.createObjectURL(await respuesta.blob())
+      if (pestaña) pestaña.location.href = url
+      else setUrlPrevia(url)
+    } catch {
+      pestaña?.close()
+      toast.error('No hemos podido conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.')
+    } finally {
+      setPrevisualizando(false)
+    }
   }
 
   return (
@@ -394,15 +454,44 @@ export function FormularioProforma() {
             </CardContent>
           </Card>
 
-          <Button
-            type="submit"
-            disabled={enviando}
-            className="h-12 min-h-12 w-full rounded-lg bg-cw-orange px-6 text-base font-bold text-white hover:bg-cw-orange-600 sm:w-auto sm:self-start sm:px-10"
-          >
-            {enviando ? 'Generando…' : 'Enviar'}
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row sm:self-start">
+            <Button
+              type="submit"
+              disabled={enviando || previsualizando}
+              className="h-12 min-h-12 w-full rounded-lg bg-cw-orange px-6 text-base font-bold text-white hover:bg-cw-orange-600 sm:w-auto sm:px-10"
+            >
+              {enviando ? 'Generando…' : 'Enviar'}
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={previsualizar}
+              disabled={enviando || previsualizando}
+              className="h-12 min-h-12 w-full rounded-lg border-cw-line bg-white px-6 text-base font-bold text-cw-dark hover:bg-cw-line/30 sm:w-auto sm:px-10"
+            >
+              {previsualizando ? 'Preparando…' : 'Previsualizar'}
+            </Button>
+          </div>
         </form>
       </Form>
+
+      <Dialog open={urlPrevia !== null} onOpenChange={(abierto) => !abierto && cerrarPrevia()}>
+        <DialogContent className="h-[90vh] w-[95vw] max-w-5xl gap-4 sm:max-w-5xl">
+          <DialogHeader>
+            <DialogTitle className="font-display text-[22px] text-cw-dark">
+              Vista previa de la proforma
+            </DialogTitle>
+          </DialogHeader>
+          {urlPrevia && (
+            <iframe
+              src={urlPrevia}
+              title="Vista previa de la proforma"
+              className="h-full w-full rounded-lg border border-cw-line"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Toaster theme="light" position="top-center" richColors closeButton />
     </div>
