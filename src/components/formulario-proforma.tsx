@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import type { z } from 'zod'
 
 import { LineasPrograma } from '@/components/lineas-programa'
+import { MarcaObligatoria } from '@/components/marca-obligatoria'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
@@ -30,9 +31,14 @@ import { esquemaProforma, type DatosProforma } from '@/lib/proforma'
 
 const CLASE_INPUT =
   'h-14 rounded-lg border-cw-line bg-white px-4 text-base text-cw-dark placeholder:text-cw-muted md:text-base focus-visible:border-cw-orange focus-visible:ring-0 aria-invalid:border-cw-error aria-invalid:ring-0'
+// `min-w-0` + valor truncado: el disparador nunca desborda su columna, y el
+// chevron (que es `shrink-0`) siempre queda dentro. Ver `lineas-programa.tsx`.
 const CLASE_DISPARADOR =
-  'h-14 w-full justify-between rounded-lg border-cw-line bg-white px-4 text-base text-cw-dark data-[size=default]:h-14 data-placeholder:text-cw-muted focus-visible:border-cw-orange focus-visible:ring-0 aria-invalid:border-cw-error aria-invalid:ring-0'
-const CLASE_ETIQUETA = 'text-base font-bold text-cw-dark'
+  'h-14 w-full min-w-0 justify-between rounded-lg border-cw-line bg-white px-4 text-base text-cw-dark data-[size=default]:h-14 data-placeholder:text-cw-muted focus-visible:border-cw-orange focus-visible:ring-0 aria-invalid:border-cw-error aria-invalid:ring-0'
+// `block` en vez del `flex` de shadcn: así el asterisco de obligatorio fluye
+// pegado al texto (con `flex` era un item más y en las etiquetas largas se iba
+// al extremo derecho de la línea).
+const CLASE_ETIQUETA = 'block text-base font-bold text-cw-dark'
 const CLASE_PISTA = 'text-base text-cw-muted'
 const CLASE_ERROR = 'text-base text-cw-error'
 const CLASE_TARJETA = 'gap-5 bg-white ring-1 ring-cw-line'
@@ -124,6 +130,7 @@ export function FormularioProforma() {
                   <FormItem>
                     <FormLabel className={CLASE_ETIQUETA}>
                       Email para recibir el pdf
+                      <MarcaObligatoria />
                     </FormLabel>
                     <FormDescription className={CLASE_PISTA}>
                       Añade aquí tu correo para poder revisar la proforma antes
@@ -134,6 +141,7 @@ export function FormularioProforma() {
                         type="email"
                         autoComplete="email"
                         placeholder="@charlysway.com"
+                        aria-required
                         className={CLASE_INPUT}
                         {...field}
                       />
@@ -150,6 +158,7 @@ export function FormularioProforma() {
                   <FormItem>
                     <FormLabel className={CLASE_ETIQUETA}>
                       Tu nombre completo (Consultor o Tutor)
+                      <MarcaObligatoria />
                     </FormLabel>
                     <FormDescription className={CLASE_PISTA}>
                       Esto no aparecerá en la proforma.
@@ -158,6 +167,7 @@ export function FormularioProforma() {
                       <Input
                         autoComplete="name"
                         placeholder="Guadalupe Fernández"
+                        aria-required
                         className={CLASE_INPUT}
                         {...field}
                       />
@@ -198,10 +208,12 @@ export function FormularioProforma() {
                   <FormItem>
                     <FormLabel className={CLASE_ETIQUETA}>
                       Nombre completo o empresa
+                      <MarcaObligatoria />
                     </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Nombre completo o empresa"
+                        aria-required
                         className={CLASE_INPUT}
                         {...field}
                       />
@@ -216,10 +228,14 @@ export function FormularioProforma() {
                 name="cliente.dniCif"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={CLASE_ETIQUETA}>DNI/CIF</FormLabel>
+                    <FormLabel className={CLASE_ETIQUETA}>
+                      DNI/CIF
+                      <MarcaObligatoria />
+                    </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="DNI/CIF"
+                        aria-required
                         className={CLASE_INPUT}
                         {...field}
                       />
@@ -234,10 +250,14 @@ export function FormularioProforma() {
                 name="cliente.direccion"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={CLASE_ETIQUETA}>Dirección</FormLabel>
+                    <FormLabel className={CLASE_ETIQUETA}>
+                      Dirección
+                      <MarcaObligatoria />
+                    </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Dirección"
+                        aria-required
                         className={CLASE_INPUT}
                         {...field}
                       />
@@ -255,10 +275,12 @@ export function FormularioProforma() {
                     <FormItem>
                       <FormLabel className={CLASE_ETIQUETA}>
                         Código postal
+                        <MarcaObligatoria />
                       </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Código postal"
+                          aria-required
                           className={CLASE_INPUT}
                           {...field}
                         />
@@ -273,10 +295,14 @@ export function FormularioProforma() {
                   name="cliente.localidad"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className={CLASE_ETIQUETA}>Localidad</FormLabel>
+                      <FormLabel className={CLASE_ETIQUETA}>
+                        Localidad
+                        <MarcaObligatoria />
+                      </FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Localidad"
+                          aria-required
                           className={CLASE_INPUT}
                           {...field}
                         />
@@ -292,10 +318,14 @@ export function FormularioProforma() {
                 name="cliente.pais"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className={CLASE_ETIQUETA}>País</FormLabel>
+                    <FormLabel className={CLASE_ETIQUETA}>
+                      País
+                      <MarcaObligatoria />
+                    </FormLabel>
                     <FormControl>
                       <Input
                         placeholder="País"
+                        aria-required
                         className={CLASE_INPUT}
                         {...field}
                       />
@@ -309,14 +339,15 @@ export function FormularioProforma() {
                 control={formulario.control}
                 name="moneda"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-w-0">
                     <FormLabel className={CLASE_ETIQUETA}>
                       Elige la moneda de pago para que aparezcan los datos de
                       transferencia en la proforma
+                      <MarcaObligatoria />
                     </FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger className={CLASE_DISPARADOR}>
+                        <SelectTrigger aria-required className={CLASE_DISPARADOR}>
                           <SelectValue placeholder="Elige una moneda" />
                         </SelectTrigger>
                       </FormControl>
@@ -332,14 +363,7 @@ export function FormularioProforma() {
                         ))}
                       </SelectContent>
                     </Select>
-                    {/* El esquema devuelve el mensaje por defecto de Zod para
-                        un enum ("Invalid option: …"); aquí lo decimos en
-                        castellano y como una instrucción, no como un error. */}
-                    {formulario.formState.errors.moneda && (
-                      <p className={CLASE_ERROR}>
-                        Elige la moneda de pago de la lista.
-                      </p>
-                    )}
+                    <FormMessage className={CLASE_ERROR} />
                   </FormItem>
                 )}
               />

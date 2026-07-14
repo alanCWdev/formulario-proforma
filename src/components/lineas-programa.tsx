@@ -2,6 +2,7 @@ import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useId } from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
+import { MarcaObligatoria } from '@/components/marca-obligatoria'
 import { Button } from '@/components/ui/button'
 import {
   FormControl,
@@ -27,9 +28,14 @@ import { calcularTotal, type DatosProforma } from '@/lib/proforma'
 // foco naranja (el outline global) y error en rojo de marca.
 const CLASE_INPUT =
   'h-14 rounded-lg border-cw-line bg-white px-4 text-base text-cw-dark placeholder:text-cw-muted md:text-base focus-visible:border-cw-orange focus-visible:ring-0 aria-invalid:border-cw-error aria-invalid:ring-0'
+// `min-w-0` es lo que impide que el nombre largo de un programa estire el
+// disparador más allá de la tarjeta (en móvil se salía del viewport y se
+// llevaba el chevron por delante): sin él, el ancho mínimo del disparador es
+// el de su texto, que no se parte porque el `SelectTrigger` es `whitespace-nowrap`.
 const CLASE_DISPARADOR =
-  'h-14 w-full justify-between rounded-lg border-cw-line bg-white px-4 text-base text-cw-dark data-[size=default]:h-14 data-placeholder:text-cw-muted focus-visible:border-cw-orange focus-visible:ring-0 aria-invalid:border-cw-error aria-invalid:ring-0'
-const CLASE_ETIQUETA = 'text-base font-bold text-cw-dark'
+  'h-14 w-full min-w-0 justify-between rounded-lg border-cw-line bg-white px-4 text-base text-cw-dark data-[size=default]:h-14 data-placeholder:text-cw-muted focus-visible:border-cw-orange focus-visible:ring-0 aria-invalid:border-cw-error aria-invalid:ring-0'
+// `block`: ver la nota en `formulario-proforma.tsx`.
+const CLASE_ETIQUETA = 'block text-base font-bold text-cw-dark'
 const CLASE_ERROR = 'text-base text-cw-error'
 
 /** Un valor numérico vacío llega como NaN; para el total en vivo cuenta como 0. */
@@ -80,11 +86,14 @@ export function LineasPrograma() {
               control={formulario.control}
               name={`lineas.${indice}.productoId`}
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel className={CLASE_ETIQUETA}>Programa</FormLabel>
+                <FormItem className="min-w-0">
+                  <FormLabel className={CLASE_ETIQUETA}>
+                    Programa
+                    <MarcaObligatoria />
+                  </FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
-                      <SelectTrigger className={CLASE_DISPARADOR}>
+                      <SelectTrigger aria-required className={CLASE_DISPARADOR}>
                         <SelectValue placeholder="Elige un programa" />
                       </SelectTrigger>
                     </FormControl>
@@ -126,9 +135,10 @@ export function LineasPrograma() {
               )}
             />
 
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <label htmlFor={idCantidad} className={CLASE_ETIQUETA}>
                 Cantidad
+                <MarcaObligatoria />
               </label>
               <Input
                 id={idCantidad}
@@ -136,6 +146,7 @@ export function LineasPrograma() {
                 inputMode="numeric"
                 min={1}
                 step={1}
+                aria-required
                 aria-invalid={Boolean(erroresLinea?.cantidad)}
                 className={CLASE_INPUT}
                 {...formulario.register(`lineas.${indice}.cantidad`, {
@@ -147,9 +158,10 @@ export function LineasPrograma() {
               )}
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid min-w-0 gap-2">
               <label htmlFor={idPrecio} className={CLASE_ETIQUETA}>
                 Precio unitario
+                <MarcaObligatoria />
               </label>
               <Input
                 id={idPrecio}
@@ -158,6 +170,7 @@ export function LineasPrograma() {
                 min={0}
                 step="0.01"
                 placeholder="1680"
+                aria-required
                 aria-invalid={Boolean(erroresLinea?.precioUnitario)}
                 className={CLASE_INPUT}
                 {...formulario.register(`lineas.${indice}.precioUnitario`, {

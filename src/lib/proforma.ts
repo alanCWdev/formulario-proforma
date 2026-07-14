@@ -6,12 +6,21 @@ const idsProducto = [
   ...PACKS.map((p) => p.id),
 ] as const
 
+// Los inputs numéricos se registran con `valueAsNumber`, así que un campo
+// vacío llega como NaN. El `error` del esquema es el mensaje de respaldo para
+// ese caso (y para cualquier otro tipo que no sea número); los checks de abajo
+// llevan el suyo propio y tienen prioridad.
 const esquemaLinea = z.object({
   productoId: z.string().refine((id) => idsProducto.includes(id), {
     message: 'Selecciona un programa del catálogo',
   }),
-  cantidad: z.number().int().min(1, 'La cantidad mínima es 1'),
-  precioUnitario: z.number().min(0, 'El precio no puede ser negativo'),
+  cantidad: z
+    .number({ error: 'Escribe la cantidad' })
+    .int('La cantidad debe ser un número entero')
+    .min(1, 'La cantidad mínima es 1'),
+  precioUnitario: z
+    .number({ error: 'Escribe el precio' })
+    .min(0, 'El precio no puede ser negativo'),
 })
 
 export const esquemaProforma = z
@@ -28,7 +37,9 @@ export const esquemaProforma = z
       localidad: z.string().min(1, 'Escribe la localidad'),
       pais: z.string().min(1, 'Escribe el país'),
     }),
-    moneda: z.enum(MONEDAS.map((m) => m.codigo) as [string, ...string[]]),
+    moneda: z.enum(MONEDAS.map((m) => m.codigo) as [string, ...string[]], {
+      error: 'Elige la moneda de pago de la lista',
+    }),
     lineas: z.array(esquemaLinea).min(1, 'Añade al menos un programa'),
     notas: z.string().default(''),
   })

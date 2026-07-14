@@ -129,3 +129,57 @@ describe('esquemaProforma', () => {
     expect(esquemaProforma.safeParse({ ...proformaValida, moneda: 'JPY' }).success).toBe(false)
   })
 })
+
+describe('mensajes en castellano', () => {
+  /** Los mensajes de error de una proforma inválida, indexados por campo. */
+  function mensajes(datos: unknown): Record<string, string> {
+    const resultado = esquemaProforma.safeParse(datos)
+    expect(resultado.success).toBe(false)
+    if (resultado.success) throw new Error('se esperaba un error')
+    return Object.fromEntries(
+      resultado.error.issues.map((problema) => [problema.path.join('.'), problema.message]),
+    )
+  }
+
+  // Los inputs numéricos usan `valueAsNumber`, así que vaciar el campo manda NaN.
+  test('una cantidad vacía (NaN) pide escribir la cantidad', () => {
+    const datos = {
+      ...proformaValida,
+      lineas: [{ productoId: 'pro', cantidad: Number.NaN, precioUnitario: 1680 }],
+    }
+    expect(mensajes(datos)['lineas.0.cantidad']).toBe('Escribe la cantidad')
+  })
+
+  test('un precio vacío (NaN) pide escribir el precio', () => {
+    const datos = {
+      ...proformaValida,
+      lineas: [{ productoId: 'pro', cantidad: 1, precioUnitario: Number.NaN }],
+    }
+    expect(mensajes(datos)['lineas.0.precioUnitario']).toBe('Escribe el precio')
+  })
+
+  test('una moneda inválida pide elegirla de la lista', () => {
+    expect(mensajes({ ...proformaValida, moneda: 'JPY' }).moneda)
+      .toBe('Elige la moneda de pago de la lista')
+  })
+
+  test('una moneda sin elegir pide elegirla de la lista', () => {
+    expect(mensajes({ ...proformaValida, moneda: '' }).moneda)
+      .toBe('Elige la moneda de pago de la lista')
+  })
+
+  test('un formulario vacío no devuelve ni un solo mensaje en inglés', () => {
+    const vacio = {
+      consultor: { nombre: '', email: '' },
+      cliente: { nombre: '', dniCif: '', direccion: '', codigoPostal: '', localidad: '', pais: '' },
+      moneda: '',
+      lineas: [{ productoId: '', cantidad: Number.NaN, precioUnitario: Number.NaN }],
+      notas: '',
+    }
+    const todos = Object.values(mensajes(vacio))
+    expect(todos).toHaveLength(12)
+    for (const mensaje of todos) {
+      expect(mensaje).not.toMatch(/Invalid|expected|received|NaN/i)
+    }
+  })
+})
