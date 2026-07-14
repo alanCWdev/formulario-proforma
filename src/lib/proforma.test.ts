@@ -1,0 +1,131 @@
+import { describe, expect, test } from 'vitest'
+import {
+  calcularSubtotal,
+  calcularTotal,
+  esquemaProforma,
+  nombreArchivo,
+  numeroProforma,
+  resolverProducto,
+} from './proforma'
+
+const proformaValida = {
+  consultor: { nombre: 'Guadalupe Fernández', email: 'guada@charlysway.com' },
+  cliente: {
+    nombre: 'Beatriz Romero Marin',
+    dniCif: '02250504T',
+    direccion: 'madrid 105/3C',
+    codigoPostal: '28902',
+    localidad: 'Getafe',
+    pais: 'España',
+  },
+  moneda: 'EUR',
+  lineas: [{ productoId: 'pro', cantidad: 3, precioUnitario: 1680 }],
+  notas: '',
+}
+
+describe('cálculo', () => {
+  test('el subtotal multiplica cantidad por precio', () => {
+    expect(calcularSubtotal({ cantidad: 3, precioUnitario: 1680 })).toBe(5040)
+  })
+
+  test('el subtotal redondea a 2 decimales', () => {
+    expect(calcularSubtotal({ cantidad: 3, precioUnitario: 10.005 })).toBe(30.02)
+  })
+
+  test('el total suma todas las líneas', () => {
+    const lineas = [
+      { productoId: 'pro', cantidad: 3, precioUnitario: 1680 },
+      { productoId: 'essential', cantidad: 2, precioUnitario: 900 },
+    ]
+    expect(calcularTotal(lineas)).toBe(6840)
+  })
+
+  test('el total de una lista vacía es 0', () => {
+    expect(calcularTotal([])).toBe(0)
+  })
+})
+
+describe('numeroProforma', () => {
+  test('combina DNI y fecha en formato AAAAMMDD', () => {
+    expect(numeroProforma('02250504T', new Date('2026-07-14T10:00:00Z')))
+      .toBe('02250504T-20260714')
+  })
+
+  test('normaliza el DNI a mayúsculas y sin espacios', () => {
+    expect(numeroProforma(' 02250504t ', new Date('2026-07-14T10:00:00Z')))
+      .toBe('02250504T-20260714')
+  })
+})
+
+describe('nombreArchivo', () => {
+  test('antepone el prefijo y la extensión', () => {
+    expect(nombreArchivo('02250504T-20260714'))
+      .toBe('proforma-02250504T-20260714.pdf')
+  })
+})
+
+describe('resolverProducto', () => {
+  test('devuelve nombre y descripción de un programa', () => {
+    const producto = resolverProducto('pro')
+    expect(producto.nombre).toBe("Charly's Way Pro - Accelerator Program - Curso Intensivo")
+    expect(producto.descripcion.length).toBeGreaterThan(0)
+  })
+
+  test('lanza error si el producto no existe', () => {
+    expect(() => resolverProducto('inventado')).toThrow(/no existe/i)
+  })
+})
+
+describe('esquemaProforma', () => {
+  test('acepta una proforma válida', () => {
+    expect(esquemaProforma.safeParse(proformaValida).success).toBe(true)
+  })
+
+  test('rechaza email inválido', () => {
+    const datos = { ...proformaValida, consultor: { nombre: 'X', email: 'no-es-email' } }
+    expect(esquemaProforma.safeParse(datos).success).toBe(false)
+  })
+
+  test('rechaza cantidad menor que 1', () => {
+    const datos = {
+      ...proformaValida,
+      lineas: [{ productoId: 'pro', cantidad: 0, precioUnitario: 100 }],
+    }
+    expect(esquemaProforma.safeParse(datos).success).toBe(false)
+  })
+
+  test('rechaza precio negativo', () => {
+    const datos = {
+      ...proformaValida,
+      lineas: [{ productoId: 'pro', cantidad: 1, precioUnitario: -5 }],
+    }
+    expect(esquemaProforma.safeParse(datos).success).toBe(false)
+  })
+
+  test('rechaza una proforma sin líneas', () => {
+    expect(esquemaProforma.safeParse({ ...proformaValida, lineas: [] }).success).toBe(false)
+  })
+
+  test('rechaza productos repetidos en dos líneas', () => {
+    const datos = {
+      ...proformaValida,
+      lineas: [
+        { productoId: 'pro', cantidad: 1, precioUnitario: 100 },
+        { productoId: 'pro', cantidad: 2, precioUnitario: 100 },
+      ],
+    }
+    expect(esquemaProforma.safeParse(datos).success).toBe(false)
+  })
+
+  test('rechaza un producto que no está en el catálogo', () => {
+    const datos = {
+      ...proformaValida,
+      lineas: [{ productoId: 'inventado', cantidad: 1, precioUnitario: 100 }],
+    }
+    expect(esquemaProforma.safeParse(datos).success).toBe(false)
+  })
+
+  test('rechaza una moneda desconocida', () => {
+    expect(esquemaProforma.safeParse({ ...proformaValida, moneda: 'JPY' }).success).toBe(false)
+  })
+})
