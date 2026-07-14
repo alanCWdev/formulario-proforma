@@ -1,0 +1,63 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+---
+
+<Layout>
+	<Card class="mx-auto max-w-md">
+		<CardHeader>
+			<CardTitle><h1 class="text-2xl text-cw-dark">Crear proforma</h1></CardTitle>
+		</CardHeader>
+		<CardContent>
+			<form id="formulario-login" class="flex flex-col gap-4" novalidate>
+				<div class="flex flex-col gap-2">
+					<label for="password" class="text-base font-medium text-cw-dark">
+						Contraseña
+					</label>
+					<input
+						id="password"
+						name="password"
+						type="password"
+						autocomplete="current-password"
+						required
+						class="h-14 w-full rounded-lg border border-cw-line bg-white px-4 text-base text-cw-dark outline-none focus-visible:border-cw-orange"
+					/>
+				</div>
+				<p id="error-login" class="hidden text-base" style="color: #C53A1F"></p>
+				<button
+					type="submit"
+					class="h-12 min-h-12 w-full rounded-lg bg-cw-orange px-6 text-base font-semibold text-white transition-colors hover:bg-cw-orange-600"
+				>
+					Entrar
+				</button>
+			</form>
+		</CardContent>
+	</Card>
+</Layout>
+
+<script>
+	const formulario = document.querySelector<HTMLFormElement>('#formulario-login')
+	const campoPassword = document.querySelector<HTMLInputElement>('#password')
+	const mensajeError = document.querySelector<HTMLParagraphElement>('#error-login')
+
+	formulario?.addEventListener('submit', async (evento) => {
+		evento.preventDefault()
+		mensajeError?.classList.add('hidden')
+
+		const respuesta = await fetch('/api/login', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ password: campoPassword?.value ?? '' }),
+		})
+
+		if (respuesta.ok) {
+			location.href = '/'
+			return
+		}
+
+		if (mensajeError) {
+			mensajeError.textContent = 'Contraseña incorrecta. Inténtalo de nuevo.'
+			mensajeError.classList.remove('hidden')
+		}
+	})
+</script>
