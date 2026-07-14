@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { COOKIE_SESION, tokenSesion } from '@/lib/sesion'
-import { POST } from './login'
+import { POST } from '@/pages/api/login'
 
 beforeEach(() => vi.stubEnv('APP_PASSWORD', 'secreta'))
 

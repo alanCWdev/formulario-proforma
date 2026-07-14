@@ -9,7 +9,7 @@ vi.mock('@/lib/make', async (importOriginal) => ({
   enviarAMake: vi.fn(async () => {}),
 }))
 
-const { POST } = await import('./proforma')
+const { POST } = await import('@/pages/api/proforma')
 const { enviarAMake } = await import('@/lib/make')
 
 const PASSWORD = 'secreta'
