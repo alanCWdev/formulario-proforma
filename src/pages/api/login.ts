@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { COOKIE_SESION, tokenSesion } from '@/lib/sesion'
+import { COOKIE_SESION, passwordCorrecta, tokenSesion } from '@/lib/sesion'
 
 export const prerender = false
 
@@ -7,7 +7,7 @@ export const POST: APIRoute = async ({ request }) => {
   const password = import.meta.env.APP_PASSWORD ?? process.env.APP_PASSWORD ?? ''
   const cuerpo = await request.json().catch(() => ({}) as Record<string, unknown>)
 
-  if (!password || cuerpo.password !== password) {
+  if (!passwordCorrecta(cuerpo.password, password)) {
     return new Response(JSON.stringify({ error: 'Contraseña incorrecta' }), {
       status: 401,
       headers: { 'Content-Type': 'application/json' },

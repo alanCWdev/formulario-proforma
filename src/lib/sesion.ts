@@ -15,3 +15,13 @@ export function estaAutenticado(cookieValor: string | undefined, password: strin
 
   return timingSafeEqual(esperado, recibido)
 }
+
+export function passwordCorrecta(recibida: unknown, esperada: string): boolean {
+  if (!esperada || typeof recibida !== 'string') return false
+
+  const esperadaBuf = Buffer.from(esperada)
+  const recibidaBuf = Buffer.from(recibida)
+  if (esperadaBuf.length !== recibidaBuf.length) return false
+
+  return timingSafeEqual(esperadaBuf, recibidaBuf)
+}
