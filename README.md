@@ -86,6 +86,32 @@ sin usuarios individuales. `src/middleware.ts` redirige a `/login` cualquier rut
 que no tenga la cookie de sesión válida; las rutas `/login` y `/api/login` quedan siempre
 públicas, y las rutas de API devuelven su propio `401` en vez de redirigir.
 
+## Generación del PDF: logo y fuentes incrustados
+
+El logo y las fuentes del PDF se importan con el sufijo `?inline` de Vite, que los convierte
+en data-URIs dentro del bundle en tiempo de build. Esto es crítico para que funcionen en
+producción:
+
+- **Logo**: `src/lib/pdf/assets/logo.png`
+- **Fuentes**: `src/lib/pdf/fuentes/*.ttf` (Antonio-Bold, Lato-Bold, Lato-Regular)
+
+Importar archivos con `?inline`:
+
+```ts
+import LOGO from './assets/logo.png?inline'
+import LatoRegular from './fuentes/Lato-Regular.ttf?inline'
+```
+
+**Por qué**: leerlos en runtime con `readFileSync(new URL(..., import.meta.url))` funciona
+en desarrollo local pero falla en producción. Vite no emite el binario al bundle y la ruta
+no existe dentro de la función serverless de Vercel (error `ENOENT` al arrancar).
+
+**Para cambiar el logo o añadir una fuente**: reemplaza el archivo en su carpeta y mantén
+el `?inline` en el import. El logo se carga en `Cabecera` (`src/lib/pdf/documento.tsx`); las
+fuentes se registran en `registrarFuentes()` (`src/lib/pdf/fuentes.ts`).
+
+Ver comentarios en ambos archivos para más contexto.
+
 ## Catálogo: cómo añadir un pack
 
 El catálogo de programas, packs y divisas vive en un único fichero:
