@@ -125,12 +125,16 @@ export function FormularioProforma() {
     // bloqueador de popups la mataría.
     const pestaña = escritorio ? null : window.open('', '_blank')
 
+    // Se activa ANTES del `await formulario.trigger()`: si no, durante ese await
+    // `previsualizando` sigue en `false` y el botón "Enviar" queda habilitado,
+    // pudiendo dispararse un envío real mientras la previa está en marcha.
+    setPrevisualizando(true)
     if (!(await formulario.trigger())) {
       pestaña?.close()
+      setPrevisualizando(false)
       return
     }
 
-    setPrevisualizando(true)
     try {
       const datos = esquemaProforma.parse(formulario.getValues())
       const respuesta = await fetch('/api/proforma/vista-previa', {
