@@ -1,0 +1,138 @@
+Dependiendo de la moneda que se escoja, se escogerá una información para generar el pdf distinta.
+
+Esto equivale a la segunda hoja del PDF.
+
+## Euros
+
+DIVISA
+EURO (EUR)
+
+Nombre del beneficiario:
+Institute of Language Skills FZ-LLC
+
+Número de cuenta:
+BE14 9140 4906 9783 
+
+Código SWIFT o BIC:
+FXBBBEBBXXX
+
+Nombre del banco:
+IBANFIRST
+
+Dirección de banco: 
+AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA
+
+CONCEPTO: (nombre completo del alumno)
+
+Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM
+
+DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):
+Titular de cuenta: Institute of Language Skills FZ-LLC
+COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS
+
+## Dólares
+
+DIVISA
+DÓLAR ESTADOUNIDENSE (USD)
+
+Nombre del beneficiario:
+Institute of Language Skills FZ-LLC
+
+Número de cuenta:
+BE67 9140 4907 0187
+
+Código SWIFT o BIC:
+FXBBBEBBXXX
+
+Nombre del banco:
+IBANFIRST
+
+Dirección de banco: 
+AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA
+
+BANCO CORRESPONSAL
+ING BELGIUM NV/SA (FORMERLY BANK BRUSSELS LAMBERT SA), BRUSSELS
+AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA
+
+Código SWIFT o BIC de BANCO CORRESPONSAL:
+BBRUBEBBXXX
+
+DIRECCIÓN DEL BANCO
+AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA
+
+CONCEPTO: (nombre completo del alumno)
+
+Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM
+
+DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):
+Titular de cuenta: Institute of Language Skills FZ-LLC
+COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS
+
+## Libras
+DIVISA
+LIBRA (GBP)
+
+Nombre del beneficiario:
+Institute of Language Skills FZ-LLC
+
+Número de cuenta:
+BE43 9140 5354 2901 
+
+Código SWIFT o BIC:
+FXBBBEBBXXX
+
+Nombre del banco:
+IBANFIRST
+
+Dirección de banco: 
+AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA
+
+BANCO CORRESPONSAL
+ING BELGIUM NV/SA (FORMERLY BANK BRUSSELS LAMBERT SA), BRUSSELS
+AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA
+
+Código SWIFT o BIC de BANCO CORRESPONSAL:
+BBRUBEBBXXX
+
+CONCEPTO: (nombre completo del alumno)
+
+Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM
+
+DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):
+Titular de cuenta: Institute of Language Skills FZ-LLC
+COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS
+
+## Dirham
+
+DIVISA
+DIRHAM (AED)
+
+Nombre del beneficiario:
+Institute of Language Skills FZ-LLC
+
+Número de cuenta:
+BE89 9140 4906 9985
+
+Código SWIFT o BIC:
+FXBBBEBBXXX
+
+Nombre del banco:
+IBANFIRST
+
+Dirección de banco: 
+AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA
+
+BANCO CORRESPONSAL
+ING BELGIUM NV/SA (FORMERLY BANK BRUSSELS LAMBERT SA), BRUSSELS
+AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA
+
+Código SWIFT o BIC de BANCO CORRESPONSAL:
+BBRUBEBBXXX
+
+CONCEPTO: (nombre completo del alumno)
+
+Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM
+
+DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):
+Titular de cuenta: Institute of Language Skills FZ-LLC
+COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS
