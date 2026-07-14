@@ -157,7 +157,15 @@ export function FormularioProforma() {
 
       const url = URL.createObjectURL(await respuesta.blob())
       if (pestaña) pestaña.location.href = url
-      else setUrlPrevia(url)
+      else
+        // Revocamos la URL anterior (si la había) antes de sobrescribirla: si no,
+        // al previsualizar varias veces sin cerrar el modal el blob previo queda
+        // huérfano y nunca se libera. Forma funcional para no depender de un
+        // `urlPrevia` obsoleto en el closure.
+        setUrlPrevia((anterior) => {
+          if (anterior) URL.revokeObjectURL(anterior)
+          return url
+        })
     } catch {
       pestaña?.close()
       toast.error('No hemos podido conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.')
