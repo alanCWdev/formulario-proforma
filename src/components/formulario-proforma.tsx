@@ -489,7 +489,7 @@ export function FormularioProforma() {
       </Form>
 
       <Dialog open={urlPrevia !== null} onOpenChange={(abierto) => !abierto && cerrarPrevia()}>
-        <DialogContent className="h-[90vh] w-[95vw] max-w-5xl gap-4 sm:max-w-5xl">
+        <DialogContent className="grid-rows-[auto_1fr] h-[90vh] w-[95vw] max-w-5xl gap-4 sm:max-w-5xl">
           <DialogHeader>
             <DialogTitle className="font-display text-[22px] text-cw-dark">
               Vista previa de la proforma
@@ -499,7 +499,7 @@ export function FormularioProforma() {
             <iframe
               src={urlPrevia}
               title="Vista previa de la proforma"
-              className="h-full w-full rounded-lg border border-cw-line"
+              className="h-full min-h-0 w-full rounded-lg border border-cw-line"
             />
           )}
         </DialogContent>
