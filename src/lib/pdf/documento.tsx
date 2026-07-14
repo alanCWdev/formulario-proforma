@@ -58,9 +58,9 @@ const estilos = StyleSheet.create({
   fechaEtiqueta: { fontWeight: 700 },
   regla: { height: 3, backgroundColor: AZUL, borderBottomWidth: 1, borderBottomColor: NAVY },
   titulo: {
-    fontFamily: 'Antonio',
+    fontFamily: 'Lato',
     fontWeight: 700,
-    fontSize: 20,
+    fontSize: 18,
     textAlign: 'center',
     marginVertical: 12,
   },
@@ -106,9 +106,9 @@ const estilos = StyleSheet.create({
   },
   rotuloTotal: { fontSize: 9.5, fontWeight: 700, color: '#FFFFFF', letterSpacing: 0.5 },
   importeTotal: {
-    fontFamily: 'Antonio',
+    fontFamily: 'Lato',
     fontWeight: 700,
-    fontSize: 17,
+    fontSize: 14,
     color: '#FFFFFF',
     marginLeft: 14,
   },
