@@ -68,14 +68,17 @@ export function resolverProducto(id: string): { nombre: string; descripcion: str
     // Un pack renderiza una sola fila: primero su explicación propia (cómo se
     // reparten quizzes y videollamadas por bloques) y después la descripción de
     // cada programa componente, concatenada y separada por una línea en blanco.
+    // En la proforma NO se muestran los nombres de los programas: solo se suman
+    // sus descripciones. El nombre del pack usa `nombreCorto` (sin listar los
+    // programas), no el rótulo completo del desplegable.
     const componentes = pack.programas.flatMap((programaId, indice) => {
       const componente = PROGRAMAS.find((p) => p.id === programaId)
       if (!componente) throw new Error(`El pack "${pack.id}" referencia un programa que no existe: "${programaId}"`)
-      const cabecera = indice === 0 ? [] : ['']
-      return [...cabecera, componente.nombre, ...componente.descripcion]
+      const separador = indice === 0 ? [] : ['']
+      return [...separador, ...componente.descripcion]
     })
     const intro = pack.descripcion.length > 0 ? [...pack.descripcion, ''] : []
-    return { nombre: pack.nombre, descripcion: [...intro, ...componentes] }
+    return { nombre: pack.nombreCorto ?? pack.nombre, descripcion: [...intro, ...componentes] }
   }
 
   throw new Error(`El producto "${id}" no existe en el catálogo`)

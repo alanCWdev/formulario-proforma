@@ -37,6 +37,7 @@ const CLASE_DISPARADOR =
 // `block`: ver la nota en `formulario-proforma.tsx`.
 const CLASE_ETIQUETA = 'block text-base font-bold text-cw-dark'
 const CLASE_ERROR = 'text-base text-cw-error'
+const CLASE_PISTA = 'text-base text-cw-muted'
 
 /** Un valor numérico vacío llega como NaN; para el total en vivo cuenta como 0. */
 const numeroSeguro = (valor: unknown) =>
@@ -76,6 +77,7 @@ export function LineasPrograma() {
         const erroresLinea = errores.lineas?.[indice]
         const idCantidad = `${idBase}-cantidad-${indice}`
         const idPrecio = `${idBase}-precio-${indice}`
+        const idPistaPrecio = `${idBase}-precio-pista-${indice}`
 
         return (
           <div
@@ -172,11 +174,15 @@ export function LineasPrograma() {
                 placeholder="1680"
                 aria-required
                 aria-invalid={Boolean(erroresLinea?.precioUnitario)}
+                aria-describedby={idPistaPrecio}
                 className={CLASE_INPUT}
                 {...formulario.register(`lineas.${indice}.precioUnitario`, {
                   valueAsNumber: true,
                 })}
               />
+              <p id={idPistaPrecio} className={CLASE_PISTA}>
+                Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680).
+              </p>
               {erroresLinea?.precioUnitario && (
                 <p className={CLASE_ERROR}>
                   {erroresLinea.precioUnitario.message}

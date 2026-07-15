@@ -71,17 +71,22 @@ describe('resolverProducto', () => {
     expect(producto.descripcion.length).toBeGreaterThan(0)
   })
 
-  test('un pack antepone su explicación a la descripción de sus programas', () => {
+  test('un pack usa el nombre corto y suma descripciones sin nombrar los programas', () => {
     const producto = resolverProducto('sprint')
-    expect(producto.nombre).toBe('Pack Sprint → incluye Basic, Essential y Pro')
+    // En la proforma el pack se identifica por su nombre corto, sin listar los
+    // programas que incluye (eso queda solo para el desplegable).
+    expect(producto.nombre).toBe('Pack Sprint')
     // La explicación del pack va primero...
     expect(producto.descripcion[0]).toMatch(/quizzes/i)
-    // ...y después aparecen, en orden, los programas componentes.
-    expect(producto.descripcion).toContain("Charly's Way Basic")
-    expect(producto.descripcion).toContain("Charly's Way Essential")
-    expect(producto.descripcion).toContain(
+    // ...y después se concatenan las descripciones de los programas, pero SIN
+    // sus nombres, que no deben aparecer en el PDF.
+    expect(producto.descripcion).not.toContain("Charly's Way Basic")
+    expect(producto.descripcion).not.toContain("Charly's Way Essential")
+    expect(producto.descripcion).not.toContain(
       "Charly's Way Pro - Accelerator Program - Curso Intensivo",
     )
+    // El contenido de las descripciones sí se conserva (p. ej. la línea de acceso).
+    expect(producto.descripcion).toContain('Acceso a la plataforma durante 12 meses')
   })
 
   test('lanza error si el producto no existe', () => {

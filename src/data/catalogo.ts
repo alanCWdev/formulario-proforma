@@ -2,7 +2,16 @@ export type Programa = { id: string; nombre: string; descripcion: string[] }
 // `descripcion` es la explicación propia del pack (cómo se reparten quizzes y
 // videollamadas entre los bloques); el PDF la muestra antes de la descripción
 // concatenada de sus `programas`. Ver `resolverProducto` en `lib/proforma.ts`.
-export type Pack = { id: string; nombre: string; descripcion: string[]; programas: string[] }
+// `nombre` es el rótulo completo del desplegable (puede mencionar los programas
+// que incluye). `nombreCorto` es el que se imprime en la proforma/PDF, sin
+// nombres de programas. Si falta, el PDF cae en `nombre`. Ver `resolverProducto`.
+export type Pack = {
+  id: string
+  nombre: string
+  nombreCorto?: string
+  descripcion: string[]
+  programas: string[]
+}
 export type CodigoMoneda = 'EUR' | 'USD' | 'GBP' | 'AED'
 // Solo campos aptos para el cliente. Los datos bancarios (IBAN, SWIFT, titular)
 // son información sensible de la empresa y viven en `catalogo-servidor.ts`, que
@@ -112,6 +121,7 @@ export const PACKS: Pack[] = [
   {
     id: 'sprint',
     nombre: 'Pack Sprint → incluye Basic, Essential y Pro',
+    nombreCorto: 'Pack Sprint',
     descripcion: [
       'Los quizzes (evaluaciones tipo test) se concentran en los primeros 6 meses, durante los bloques Basic y Essential.',
       'Las videollamadas grupales llegan en los últimos 3 meses, en el bloque Pro.',
@@ -121,6 +131,7 @@ export const PACKS: Pack[] = [
   {
     id: 'focus',
     nombre: 'Pack Focus → incluye Essential y Pro',
+    nombreCorto: 'Pack Focus',
     descripcion: [
       'Bloque 1 (Essential): quizzes (evaluaciones tipo test).',
       'Bloque 2 (Pro): videollamadas grupales.',
@@ -130,6 +141,7 @@ export const PACKS: Pack[] = [
   {
     id: 'ultimate',
     nombre: 'Pack Ultimate → incluye Pro y Prime',
+    nombreCorto: 'Pack Ultimate',
     descripcion: [
       'Bloque 1 (Pro): videollamadas grupales.',
       'Bloque 2 (Prime): videollamadas de conversación.',
