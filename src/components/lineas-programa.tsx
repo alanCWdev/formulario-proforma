@@ -165,8 +165,8 @@ export function LineasPrograma() {
                 <span
                   tabIndex={0}
                   role="img"
-                  aria-label="Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680)."
-                  title="Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680)."
+                  aria-label="Escribe el importe sin puntos(p. ej. 1680, no 1.680)."
+                  title="Escribe el importe sin puntos(p. ej. 1680, no 1.680)."
                   className="ml-1 inline-flex align-middle text-cw-muted"
                 >
                   <InfoIcon className="size-4" aria-hidden="true" />
