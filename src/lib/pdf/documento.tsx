@@ -94,7 +94,7 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 12,
     paddingBottom: 16,
   },
-  lineaDescripcion: { fontSize: 9.5, lineHeight: 1.35 },
+  lineaDescripcion: { fontSize: 9.5, lineHeight: 1.6 },
 
   barraTotal: {
     flexDirection: 'row',
