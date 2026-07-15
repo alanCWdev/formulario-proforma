@@ -168,12 +168,14 @@ describe('mensajes en castellano', () => {
     expect(mensajes(datos)['lineas.0.cantidad']).toBe('Escribe la cantidad')
   })
 
-  test('un precio vacío (NaN) pide escribir el precio', () => {
+  test('un precio vacío (NaN) pide escribir el precio y avisa de puntos y comas', () => {
     const datos = {
       ...proformaValida,
       lineas: [{ productoId: 'pro', cantidad: 1, precioUnitario: Number.NaN }],
     }
-    expect(mensajes(datos)['lineas.0.precioUnitario']).toBe('Escribe el precio')
+    expect(mensajes(datos)['lineas.0.precioUnitario']).toBe(
+      'Escribe el precio sin puntos ni comas (p. ej. 1680, no 1.680)',
+    )
   })
 
   test('una moneda inválida pide elegirla de la lista', () => {

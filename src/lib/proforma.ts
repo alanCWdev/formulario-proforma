@@ -19,7 +19,7 @@ const esquemaLinea = z.object({
     .int('La cantidad debe ser un número entero')
     .min(1, 'La cantidad mínima es 1'),
   precioUnitario: z
-    .number({ error: 'Escribe el precio' })
+    .number({ error: 'Escribe el precio sin puntos ni comas (p. ej. 1680, no 1.680)' })
     .min(0, 'El precio no puede ser negativo'),
 })
 

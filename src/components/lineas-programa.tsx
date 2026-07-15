@@ -80,7 +80,7 @@ export function LineasPrograma() {
         return (
           <div
             key={campo.id}
-            className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_6rem_8rem_auto]"
+            className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[minmax(0,1fr)_6rem_9rem_auto]"
           >
             <FormField
               control={formulario.control}
@@ -159,7 +159,7 @@ export function LineasPrograma() {
             </div>
 
             <div className="grid min-w-0 gap-2">
-              <label htmlFor={idPrecio} className={CLASE_ETIQUETA}>
+              <label htmlFor={idPrecio} className={`${CLASE_ETIQUETA} whitespace-nowrap`}>
                 Precio unitario
                 <MarcaObligatoria />
                 <span
