@@ -1,0 +1,10 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import { FormularioProforma } from '@/components/formulario-proforma'
+
+export const prerender = false
+---
+
+<Layout>
+	<FormularioProforma client:load />
+</Layout>
