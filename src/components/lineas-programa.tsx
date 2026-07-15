@@ -1,4 +1,4 @@
-import { PlusIcon, Trash2Icon } from 'lucide-react'
+import { InfoIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useId } from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
@@ -37,7 +37,6 @@ const CLASE_DISPARADOR =
 // `block`: ver la nota en `formulario-proforma.tsx`.
 const CLASE_ETIQUETA = 'block text-base font-bold text-cw-dark'
 const CLASE_ERROR = 'text-base text-cw-error'
-const CLASE_PISTA = 'text-base text-cw-muted'
 
 /** Un valor numérico vacío llega como NaN; para el total en vivo cuenta como 0. */
 const numeroSeguro = (valor: unknown) =>
@@ -77,7 +76,6 @@ export function LineasPrograma() {
         const erroresLinea = errores.lineas?.[indice]
         const idCantidad = `${idBase}-cantidad-${indice}`
         const idPrecio = `${idBase}-precio-${indice}`
-        const idPistaPrecio = `${idBase}-precio-pista-${indice}`
 
         return (
           <div
@@ -161,9 +159,18 @@ export function LineasPrograma() {
             </div>
 
             <div className="grid min-w-0 gap-2">
-              <label htmlFor={idPrecio} className={CLASE_ETIQUETA}>
+              <label htmlFor={idPrecio} className={`${CLASE_ETIQUETA} inline-flex items-center gap-1.5`}>
                 Precio unitario
                 <MarcaObligatoria />
+                <span
+                  tabIndex={0}
+                  role="img"
+                  aria-label="Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680)."
+                  title="Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680)."
+                  className="text-cw-muted"
+                >
+                  <InfoIcon className="size-4" aria-hidden="true" />
+                </span>
               </label>
               <Input
                 id={idPrecio}
@@ -174,15 +181,11 @@ export function LineasPrograma() {
                 placeholder="1680"
                 aria-required
                 aria-invalid={Boolean(erroresLinea?.precioUnitario)}
-                aria-describedby={idPistaPrecio}
                 className={CLASE_INPUT}
                 {...formulario.register(`lineas.${indice}.precioUnitario`, {
                   valueAsNumber: true,
                 })}
               />
-              <p id={idPistaPrecio} className={CLASE_PISTA}>
-                Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680).
-              </p>
               {erroresLinea?.precioUnitario && (
                 <p className={CLASE_ERROR}>
                   {erroresLinea.precioUnitario.message}
