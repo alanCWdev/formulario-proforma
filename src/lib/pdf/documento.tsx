@@ -1,5 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from '@react-pdf/renderer'
 import { MONEDAS } from '@/data/catalogo'
+import { DATOS_BANCARIOS } from '@/data/catalogo-servidor'
 import {
   calcularSubtotal,
   calcularTotal,
@@ -215,7 +216,7 @@ export function DocumentoProforma({ datos, fecha }: { datos: DatosProforma; fech
         <View style={estilos.huecoPagina2} />
         <View style={estilos.regla} />
         <View style={estilos.datosBancarios}>
-          {moneda.datosBancarios.map((linea, indice) => (
+          {DATOS_BANCARIOS[moneda.codigo].map((linea, indice) => (
             <Text
               key={`${moneda.codigo}-${indice}`}
               style={linea ? estilos.lineaBanco : estilos.lineaBancoVacia}

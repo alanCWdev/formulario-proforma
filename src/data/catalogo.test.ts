@@ -24,28 +24,43 @@ describe('catálogo', () => {
     }
   })
 
-  test('todo pack referencia programas que existen', () => {
+  test('los tres packs combinan sus programas en el orden esperado', () => {
+    expect(PACKS.map((p) => p.id)).toEqual(['sprint', 'focus', 'ultimate'])
+    const programasPorPack = Object.fromEntries(
+      PACKS.map((p) => [p.id, p.programas]),
+    )
+    expect(programasPorPack.sprint).toEqual(['basic', 'essential', 'pro'])
+    expect(programasPorPack.focus).toEqual(['essential', 'pro'])
+    expect(programasPorPack.ultimate).toEqual(['pro', 'prime'])
+  })
+
+  test('todo pack referencia programas que existen y explica su reparto', () => {
     const ids = new Set(PROGRAMAS.map((p) => p.id))
+    const idsPack = PACKS.map((p) => p.id)
+    expect(new Set(idsPack).size).toBe(idsPack.length)
     for (const pack of PACKS) {
       expect(pack.programas.length).toBeGreaterThan(0)
+      expect(pack.descripcion.length).toBeGreaterThan(0)
+      expect(pack.nombre).toContain('incluye')
       for (const id of pack.programas) {
         expect(ids).toContain(id)
       }
     }
   })
 
-  test('tiene las 4 monedas con símbolo y datos bancarios', () => {
+  test('tiene las 4 monedas con símbolo', () => {
     expect(MONEDAS.map((m) => m.codigo)).toEqual(['EUR', 'USD', 'GBP', 'AED'])
     for (const moneda of MONEDAS) {
       expect(moneda.simbolo).not.toBe('')
-      expect(moneda.datosBancarios.length).toBeGreaterThan(0)
     }
   })
 
-  test('los datos bancarios llevan el número de cuenta correcto', () => {
-    const euro = MONEDAS.find((m) => m.codigo === 'EUR')!
-    expect(euro.datosBancarios.join('\n')).toContain('BE14 9140 4906 9783')
-    const dolar = MONEDAS.find((m) => m.codigo === 'USD')!
-    expect(dolar.datosBancarios.join('\n')).toContain('BE67 9140 4907 0187')
+  test('el catálogo público no expone datos bancarios sensibles', () => {
+    // Los datos bancarios son sensibles y este módulo viaja al navegador, así
+    // que no pueden aparecer aquí. Ver `catalogo-servidor.ts`.
+    for (const moneda of MONEDAS) {
+      expect('datosBancarios' in moneda).toBe(false)
+    }
+    expect(JSON.stringify(MONEDAS)).not.toContain('9140')
   })
 })

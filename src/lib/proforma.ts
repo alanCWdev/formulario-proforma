@@ -65,15 +65,17 @@ export function resolverProducto(id: string): { nombre: string; descripcion: str
 
   const pack = PACKS.find((p) => p.id === id)
   if (pack) {
-    // Un pack renderiza una sola fila: su descripción es la de sus
-    // programas componentes, concatenada y separada por una línea en blanco.
-    const descripcion = pack.programas.flatMap((programaId, indice) => {
+    // Un pack renderiza una sola fila: primero su explicación propia (cómo se
+    // reparten quizzes y videollamadas por bloques) y después la descripción de
+    // cada programa componente, concatenada y separada por una línea en blanco.
+    const componentes = pack.programas.flatMap((programaId, indice) => {
       const componente = PROGRAMAS.find((p) => p.id === programaId)
       if (!componente) throw new Error(`El pack "${pack.id}" referencia un programa que no existe: "${programaId}"`)
       const cabecera = indice === 0 ? [] : ['']
       return [...cabecera, componente.nombre, ...componente.descripcion]
     })
-    return { nombre: pack.nombre, descripcion }
+    const intro = pack.descripcion.length > 0 ? [...pack.descripcion, ''] : []
+    return { nombre: pack.nombre, descripcion: [...intro, ...componentes] }
   }
 
   throw new Error(`El producto "${id}" no existe en el catálogo`)

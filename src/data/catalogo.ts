@@ -1,11 +1,16 @@
 export type Programa = { id: string; nombre: string; descripcion: string[] }
-export type Pack = { id: string; nombre: string; programas: string[] }
+// `descripcion` es la explicación propia del pack (cómo se reparten quizzes y
+// videollamadas entre los bloques); el PDF la muestra antes de la descripción
+// concatenada de sus `programas`. Ver `resolverProducto` en `lib/proforma.ts`.
+export type Pack = { id: string; nombre: string; descripcion: string[]; programas: string[] }
 export type CodigoMoneda = 'EUR' | 'USD' | 'GBP' | 'AED'
+// Solo campos aptos para el cliente. Los datos bancarios (IBAN, SWIFT, titular)
+// son información sensible de la empresa y viven en `catalogo-servidor.ts`, que
+// nunca entra en el bundle del navegador. Ver la nota al pie de este archivo.
 export type Moneda = {
   codigo: CodigoMoneda
   nombre: string
   simbolo: string
-  datosBancarios: string[]
 }
 
 export const PROGRAMAS: Programa[] = [
@@ -99,163 +104,49 @@ export const PROGRAMAS: Programa[] = [
   },
 ]
 
-// Vacío a propósito: los packs son combinaciones de programas con nombre
-// propio, y los datos aún no están definidos. Al añadirlos, cada uno es
-// { id, nombre, programas: [ids de PROGRAMAS] } y el PDF los renderiza
-// como una sola fila cuya descripción concatena la de sus componentes.
-export const PACKS: Pack[] = []
+// Los packs son combinaciones de programas con nombre propio. El PDF los
+// renderiza como una sola fila cuya descripción es la explicación del pack
+// (`descripcion`, el reparto de quizzes y videollamadas por bloques) seguida de
+// la descripción concatenada de cada programa componente. Ver `resolverProducto`.
+export const PACKS: Pack[] = [
+  {
+    id: 'sprint',
+    nombre: 'Pack Sprint → incluye Basic, Essential y Pro',
+    descripcion: [
+      'Los quizzes (evaluaciones tipo test) se concentran en los primeros 6 meses, durante los bloques Basic y Essential.',
+      'Las videollamadas grupales llegan en los últimos 3 meses, en el bloque Pro.',
+    ],
+    programas: ['basic', 'essential', 'pro'],
+  },
+  {
+    id: 'focus',
+    nombre: 'Pack Focus → incluye Essential y Pro',
+    descripcion: [
+      'Bloque 1 (Essential): quizzes (evaluaciones tipo test).',
+      'Bloque 2 (Pro): videollamadas grupales.',
+    ],
+    programas: ['essential', 'pro'],
+  },
+  {
+    id: 'ultimate',
+    nombre: 'Pack Ultimate → incluye Pro y Prime',
+    descripcion: [
+      'Bloque 1 (Pro): videollamadas grupales.',
+      'Bloque 2 (Prime): videollamadas de conversación.',
+    ],
+    programas: ['pro', 'prime'],
+  },
+]
 
+// Ojo: este módulo lo importan componentes de cliente (`formulario-proforma`,
+// `lineas-programa`) y por tanto viaja al navegador. NO añadas aquí datos
+// sensibles (números de cuenta, SWIFT, direcciones del titular). Esos datos
+// están en `catalogo-servidor.ts`, que solo importa el generador de PDF en el
+// servidor. Aquí las monedas solo llevan lo que el formulario necesita para el
+// desplegable: código, nombre y símbolo.
 export const MONEDAS: Moneda[] = [
-  {
-    codigo: 'EUR',
-    nombre: 'Euro',
-    simbolo: '€',
-    datosBancarios: [
-      'DIVISA',
-      'EURO (EUR)',
-      '',
-      'Nombre del beneficiario:',
-      'Institute of Language Skills FZ-LLC',
-      '',
-      'Número de cuenta:',
-      'BE14 9140 4906 9783',
-      '',
-      'Código SWIFT o BIC:',
-      'FXBBBEBBXXX',
-      '',
-      'Nombre del banco:',
-      'IBANFIRST',
-      '',
-      'Dirección de banco:',
-      'AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA',
-      '',
-      'CONCEPTO: (nombre completo del alumno)',
-      '',
-      'Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM',
-      '',
-      'DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):',
-      'Titular de cuenta: Institute of Language Skills FZ-LLC',
-      'COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS',
-    ],
-  },
-  {
-    codigo: 'USD',
-    nombre: 'Dólar',
-    simbolo: '$',
-    datosBancarios: [
-      'DIVISA',
-      'DÓLAR ESTADOUNIDENSE (USD)',
-      '',
-      'Nombre del beneficiario:',
-      'Institute of Language Skills FZ-LLC',
-      '',
-      'Número de cuenta:',
-      'BE67 9140 4907 0187',
-      '',
-      'Código SWIFT o BIC:',
-      'FXBBBEBBXXX',
-      '',
-      'Nombre del banco:',
-      'IBANFIRST',
-      '',
-      'Dirección de banco:',
-      'AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA',
-      '',
-      'BANCO CORRESPONSAL',
-      'ING BELGIUM NV/SA (FORMERLY BANK BRUSSELS LAMBERT SA), BRUSSELS',
-      'AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA',
-      '',
-      'Código SWIFT o BIC de BANCO CORRESPONSAL:',
-      'BBRUBEBBXXX',
-      '',
-      'DIRECCIÓN DEL BANCO',
-      'AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA',
-      '',
-      'CONCEPTO: (nombre completo del alumno)',
-      '',
-      'Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM',
-      '',
-      'DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):',
-      'Titular de cuenta: Institute of Language Skills FZ-LLC',
-      'COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS',
-    ],
-  },
-  {
-    codigo: 'GBP',
-    nombre: 'Libra',
-    simbolo: '£',
-    datosBancarios: [
-      'DIVISA',
-      'LIBRA (GBP)',
-      '',
-      'Nombre del beneficiario:',
-      'Institute of Language Skills FZ-LLC',
-      '',
-      'Número de cuenta:',
-      'BE43 9140 5354 2901',
-      '',
-      'Código SWIFT o BIC:',
-      'FXBBBEBBXXX',
-      '',
-      'Nombre del banco:',
-      'IBANFIRST',
-      '',
-      'Dirección de banco:',
-      'AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA',
-      '',
-      'BANCO CORRESPONSAL',
-      'ING BELGIUM NV/SA (FORMERLY BANK BRUSSELS LAMBERT SA), BRUSSELS',
-      'AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA',
-      '',
-      'Código SWIFT o BIC de BANCO CORRESPONSAL:',
-      'BBRUBEBBXXX',
-      '',
-      'CONCEPTO: (nombre completo del alumno)',
-      '',
-      'Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM',
-      '',
-      'DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):',
-      'Titular de cuenta: Institute of Language Skills FZ-LLC',
-      'COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS',
-    ],
-  },
-  {
-    codigo: 'AED',
-    nombre: 'Dirham',
-    simbolo: 'AED',
-    datosBancarios: [
-      'DIVISA',
-      'DIRHAM (AED)',
-      '',
-      'Nombre del beneficiario:',
-      'Institute of Language Skills FZ-LLC',
-      '',
-      'Número de cuenta:',
-      'BE89 9140 4906 9985',
-      '',
-      'Código SWIFT o BIC:',
-      'FXBBBEBBXXX',
-      '',
-      'Nombre del banco:',
-      'IBANFIRST',
-      '',
-      'Dirección de banco:',
-      'AVENUE LOUISE 350, 1050 BRUSSELS, BÉLGICA',
-      '',
-      'BANCO CORRESPONSAL',
-      'ING BELGIUM NV/SA (FORMERLY BANK BRUSSELS LAMBERT SA), BRUSSELS',
-      'AVENUE MARNIX 24, 1000 BRUSSELS, BÉLGICA',
-      '',
-      'Código SWIFT o BIC de BANCO CORRESPONSAL:',
-      'BBRUBEBBXXX',
-      '',
-      'CONCEPTO: (nombre completo del alumno)',
-      '',
-      'Enviar justificante de pago a: CONTABILIDAD@CHARLYSWAY.COM',
-      '',
-      'DIRECCIÓN DEL TITULAR DE LAS CUENTAS (EN CASO DE SER NECESARIA):',
-      'Titular de cuenta: Institute of Language Skills FZ-LLC',
-      'COMPASS BUILDING, AL SHOHADA ROAD, AL HAMRA INDUSTRIAL ZONE-FZ, SFFO0754 RAS AL KHAIMAH, EMIRATOS ÁRABES UNIDOS',
-    ],
-  },
+  { codigo: 'EUR', nombre: 'Euro', simbolo: '€' },
+  { codigo: 'USD', nombre: 'Dólar', simbolo: '$' },
+  { codigo: 'GBP', nombre: 'Libra', simbolo: '£' },
+  { codigo: 'AED', nombre: 'Dirham', simbolo: 'AED' },
 ]
