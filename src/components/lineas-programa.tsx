@@ -159,7 +159,7 @@ export function LineasPrograma() {
             </div>
 
             <div className="grid min-w-0 gap-2">
-              <label htmlFor={idPrecio} className={`${CLASE_ETIQUETA} inline-flex items-center gap-1.5`}>
+              <label htmlFor={idPrecio} className={CLASE_ETIQUETA}>
                 Precio unitario
                 <MarcaObligatoria />
                 <span
@@ -167,7 +167,7 @@ export function LineasPrograma() {
                   role="img"
                   aria-label="Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680)."
                   title="Escribe el importe sin puntos ni comas (p. ej. 1680, no 1.680)."
-                  className="text-cw-muted"
+                  className="ml-1 inline-flex align-middle text-cw-muted"
                 >
                   <InfoIcon className="size-4" aria-hidden="true" />
                 </span>
