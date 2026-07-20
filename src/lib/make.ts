@@ -48,7 +48,18 @@ export function construirPayload(
   }
 }
 
+// Make espera siempre un archivo (nombre + contenido) en el payload. Si alguno de
+// los dos llega vacío, el escenario de Make se rompe al intentar procesar el PDF,
+// así que abortamos aquí antes de enviar nada.
+export function payloadTieneArchivo(payload: PayloadMake): boolean {
+  return payload.nombreArchivo.trim() !== '' && payload.pdfBase64.trim() !== ''
+}
+
 export async function enviarAMake(payload: PayloadMake, webhookUrl: string): Promise<void> {
+  if (!payloadTieneArchivo(payload)) {
+    throw new Error('No se envía a Make: falta el nombre del archivo o el contenido del PDF.')
+  }
+
   const respuesta = await fetch(webhookUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

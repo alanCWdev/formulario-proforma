@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { construirPayload, enviarAMake } from '@/lib/make'
+import { construirPayload, enviarAMake, payloadTieneArchivo } from '@/lib/make'
 import { generarPdf } from '@/lib/pdf/index'
 import { esquemaProforma } from '@/lib/proforma'
 import { COOKIE_SESION, estaAutenticado, leerCookie } from '@/lib/sesion'
@@ -31,6 +31,15 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const payload = construirPayload(resultado.data, pdf, fecha)
+
+  // Nunca enviamos a Make un payload sin archivo: rompería el escenario.
+  if (!payloadTieneArchivo(payload)) {
+    console.error('Payload sin archivo: no se envía a Make', {
+      nombreArchivo: payload.nombreArchivo,
+      tienePdf: payload.pdfBase64.length > 0,
+    })
+    return json({ error: 'No se ha podido preparar la proforma. Revisa los datos e inténtalo de nuevo.' }, 422)
+  }
 
   try {
     await enviarAMake(payload, webhookUrl)
